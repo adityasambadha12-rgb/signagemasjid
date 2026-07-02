@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Signage - SMK Taruna Satria</title>
+    <style>
+        /* 1. BLOK KODE CSS (:root) - WARNA NUANSA MASJID */
+        :root {
+    --primary-green: #056907;
+    --secondary-green: #063c22;
+    --bg-dark: #041a0e;
+    --accent-gold: #bba15c;
+    --accent-yellow: #ffd700;
+    --text-light: #ffffff;
+    --text-muted: #a0c4b2;
+    --overlay-dark: rgba(0, 0, 0, 0.4);
+    --border-alpha: rgba(187, 161, 92, 0.4);
+    
+}
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Container Utama */
+        .signage-container {
+            width: 100%;
+            max-width: 1280px;
+            height: 720px; /* Rasio standar layar 16:9 */
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            border: 4px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 20px;
+            display: grid;
+            grid-template-rows: 110px 1fr 50px;
+            grid-template-columns: 310px 1fr;
+            grid-template-areas: 
+                "header header"
+                "sidebar main"
+                "footer footer";
+            gap: 15px;
+        }
+
+        /* --- HEADER SECTION --- */
+        header {
+            grid-area: header;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-alpha);
+            padding-bottom: 10px;
+        }
+
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-box {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--text-light);
+            overflow: hidden;
+            background-color: var(--accent-yellow);
+        }
+
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .title-text h2 {
+            font-size: 16px;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+        }
+
+        .title-text h1 {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .title-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .info-box {
+            background: var(--overlay-dark);
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 8px 15px;
+            text-align: center;
+            min-width: 160px;
+        }
+
+        .info-box .date { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+        .info-box .time { font-size: 24px; font-weight: bold; color: var(--text-light); margin-top: 2px; }
+        .info-box .weather { font-size: 20px; font-weight: bold; color: var(--text-light); }
+        .info-box .weather-desc { font-size: 11px; color: var(--accent-yellow); }
+
+        /* --- SIDEBAR --- */
+        sidebar {
+            grid-area: sidebar;
+            background: rgba(4, 25, 14, 0.8);
+            border: 1px solid rgba(187, 161, 92, 0.5);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sidebar-title {
+            text-align: center;
+            font-size: 16px; /* Diperbesar dari 13px */
+            color: var(--accent-yellow);
+            border-bottom: 2px solid rgba(187, 161, 92, 0.4);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .sholat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 4px; /* Diperlebar ruangnya dari 6px */
+            border-bottom: 1px dashed rgba(255,255,255,0.15);
+        }
+
+        /* Nama Hari / Nama Sholat */
+        .sholat-name { 
+            font-weight: 700; 
+            font-size: 25px; /* Diperbesar dari 14px */
+            letter-spacing: 0.5px;
+        }
+
+        /* Angka Jam Sholat */
+        .sholat-time { 
+            font-size: 24px; /* Diperbesar dari 18px */
+            font-weight: 800; 
+            color: var(--accent-yellow); 
+        }
+
+        /* Teks Keterangan WIB */
+        .sholat-time small {
+            font-size: 25px !important; /* Diperbesar dari 9px */
+            color: #bba15c; /* Menggunakan warna emas soft agar serasi */
+            font-weight: 600;
+            margin-left: 3px;
+        }
+
+        .iqamah-section {
+            margin-top: 10px;
+            background: rgba(187, 161, 92, 0.1);
+            border-radius: 6px;
+            padding: 8px;
+        }
+
+        .iqamah-title {
+            font-size: 11px;
+            color: var(--accent-yellow);
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .iqamah-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            text-align: center;
+            font-size: 9px;
+        }
+
+        .iqamah-item {
+            background: rgba(0,0,0,0.3);
+            padding: 4px 2px;
+            border-radius: 4px;
+            border: 1px solid rgba(187, 161, 92, 0.3);
+        }
+
+        .iqamah-item span { display: block; color: var(--accent-yellow); font-weight: bold; font-size: 11px;}
+
+        /* SEKSI PENGEMBANG */
+        .dev-contact-section {
+            margin-top: 12px;
+            border-top: 1px solid rgba(187, 161, 92, 0.3);
+            padding-top: 8px;
+            font-size: 11px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .dev-title {
+            color: var(--accent-yellow);
+            font-weight: bold;
+            margin-bottom: 3px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dev-info {
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        /* --- MAIN DISPLAY SLIDESHOW --- */
+        .main-display {
+            grid-area: main;
+            border: 4px solid var(--accent-gold);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--secondary-green);
+        }
+
+        .slide-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            top: 0;
+            left: 0;
+        }
+
+        .slide-image.active {
+            opacity: 1;
+        }
+
+        .slide-text-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .slide-text-box {
+            background: rgba(255, 255, 255, 0.9);
+            color: #222;
+            display: inline-block;
+            padding: 8px 35px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            border: 2px solid var(--accent-gold);
+        }
+
+        /* --- FOOTER (RUNNING TEXT) --- */
+        footer {
+            grid-area: footer;
+            display: flex;
+            align-items: center;
+            gap: 20px; /* Diperlebar jarak dari tag label */
+            background: rgba(4, 25, 14, 0.9);
+            border-radius: 6px;
+            overflow: hidden;
+            padding: 5px 20px;
+            border: 1px solid var(--border-alpha);
+        }
+
+        /* Label INFO TERKINI di sebelah kiri */
+        .footer-tag {
+            background: var(--accent-gold);
+            color: var(--primary-green);
+            padding: 6px 16px; /* Ditambah padding agar seimbang dengan teks yang membesar */
+            font-weight: 800; /* Dipertebal */
+            font-size: 14px;  /* Diperbesar dari 11px */
+            border-radius: 4px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .running-text {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Isi Teks Berjalan */
+        .running-text marquee {
+            font-size: 22px; /* DIUBAH DARI 14px MENJADI 22px (Jauh lebih besar) */
+            color: var(--text-light);
+            font-weight: 700; /* Menggunakan Bold/Tebal agar terlihat jelas */
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="signage-container">
+        
+        <header>
+            <div class="logo-title">
+                <div class="logo-box" id="logo-container">
+                    </div>
+                <div class="title-text">
+                    <h2 style="font-size: 18px; letter-spacing: 1.5px; color: var(--accent-gold);">MASJID SMK TARUNA SATRIA</h2>
+                    <h1 style="font-size: 42px; font-weight: 900; line-height: 1; margin: 4px 0;">AL-MAJIDIAH</h1>
+                    <p style="font-size: 13px; color: var(--text-muted);">Membentuk Generasi Beriman, Berilmu, dan Berakhlak Mulia</p>
+                </div>
+            </div>
+            
+            <div class="header-right" style="display: flex; gap: 15px; align-items: stretch;">
+                <div class="info-box" style="min-width: 240px; display: flex; flex-direction: column; justify-content: center; padding: 10px 20px;">
+                    <div class="date" style="font-size: 14px; font-weight: 600; color: var(--text-muted); line-height: 1.4; letter-spacing: 0.5px;">Memuat Tanggal...</div>
+                    <div class="time" id="live-clock" style="font-size: 36px; font-weight: 800; color: var(--accent-yellow); margin-top: 4px; line-height: 1; letter-spacing: 1px;">00:00:00</div>
+                </div>
+                
+                <div class="info-box" style="min-width: 150px; display: flex; flex-direction: column; justify-content: center; padding: 10px 15px;">
+                    <div class="date" style="font-size: 13px; font-weight: 600; color: var(--text-light); line-height: 1.3;">Pekanbaru, Riau</div>
+                    <div class="weather" style="font-size: 24px; font-weight: 800; margin-top: 2px; line-height: 1;">31°C</div>
+                    <div class="weather-desc" style="font-size: 11px; color: var(--accent-gold); font-weight: 600; margin-top: 2px;">Cerah Berawan</div>
+                </div>
+            </div>
+        </header>
+
+        <sidebar>
+            <div>
+                <div class="sidebar-title">JADWAL SHOLAT HARI INI</div>
+                <div class="sholat-row">
+                    <span class="sholat-name">SUBUH</span>
+                    <span class="sholat-time">04:45 <small>WIB</small></span>
+                </div>
+                <div class="sholat-row">
+                    <span class="sholat-name">DZUHUR</span>
+                    <span class="sholat-time">12:15 <small>WIB</small></span>
+                </div>
+                <div class="sholat-row">
+                    <span class="sholat-name">ASHAR</span>
+                    <span class="sholat-time">15:35 <small>WIB</small></span>
+                </div>
+                <div class="sholat-row">
+                    <span class="sholat-name">MAGHRIB</span>
+                    <span class="sholat-time">18:15 <small>WIB</small></span>
+                </div>
+                <div class="sholat-row">
+                    <span class="sholat-name">ISYA</span>
+                    <span class="sholat-time">19:25 <small>WIB</small></span>
+                </div>
+            </div>
+
+            <div class="iqamah-section">
+                <div class="iqamah-title">IQAMAH</div>
+                <div class="iqamah-grid">
+                    <div class="iqamah-item">DZUHUR<span>+10</span>MENIT</div>
+                    <div class="iqamah-item">ASHAR<span>+10</span>MENIT</div>
+                    <div class="iqamah-item">MAGHRIB<span>+5</span>MENIT</div>
+                    <div class="iqamah-item">ISYA<span>+10</span>MENIT</div>
+                </div>
+            </div>
+
+            <div class="dev-contact-section" id="developer-container">
+                </div>
+        </sidebar>
+
+        <div class="main-display" id="slideshow-container">
+            <div class="slide-text-overlay">
+                <div class="slide-text-box" id="dynamic-text">
+                    Memuat informasi...
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-tag">INFO TERKINI</div>
+            <div class="running-text" id="marquee-container">
+                </div>
+        </footer>
+
+    </div>
+
+    <script>
+        const CONFIG = {
+            logo: {
+                src: 'asset/img/logo.png', 
+                alt: 'Logo SMK Taruna Satria'
+            },
+            developer: {
+                name: 'adityasambadha, ST',
+                phone: '0813-4474-4500',
+                display: true
+            },
+            runningText: [
+                'Selamat datang di SMK Taruna Satria Pekanbaru • Mari wujudkan lingkungan belajar yang aman, nyaman, disiplin, dan berkarakter • Sebelum merasa paling tinggi, ingatlah bahwa kita semua diciptakan dari tanah yang sama dan akan kembali ke dalam tanah yang sama pula • Harta, takhta, dan rupa hanyalah titipan sementara. Ketika semua itu hilang, kamu hanyalah manusia biasa yang butuh bantuan manusia lain • Luangkan waktu minimal 15 menit setiap hari untuk membaca buku atau bahan bacaan yang bermanfaat • Gunakan internet dan media sosial untuk belajar, berkarya, dan berprestasi.'
+            ],
+            slideshow: [
+                { 
+                    image: 'asset/img/wall1.png', 
+                    text: 'Selamat Datang di Masjid Al-Tarmiziah SMK Taruna Satria Pekanbaru' 
+                },
+                { 
+                    image: 'asset/img/wall2.png', 
+                    text: 'Mari kita rapatkan dan luruskan shaf kita, karena rapinya shaf adalah bagian dari kesempurnaan salat berjamaah' 
+                },
+                { 
+                    image: 'asset/img/wall3.png', 
+                    text: 'Demi kekhusyukan ibadah, mohon pastikan ponsel Anda dalam mode senyap (silent) atau dimatikan selama berada di dalam masjid' 
+                },
+                { 
+                    image: 'asset/img/wall4.png', 
+                    text: 'Jangan memandang rendah orang lain hanya karena mereka tidak sepertimu. apa yang kamu banggakan hari ini bisa jadi adalah hal pertama yang Allah ambil darimu besok pagi' 
+                },
+                { 
+                    image: 'asset/img/wall5.png', 
+                    text: 'Pemimpin yang sejati akan menuntun, bukan mengintimidasi dengan kekuasaan, sadarlah untuk tidak Jumawa' 
+                }
+            ],
+            imageInterval: 7000,   // Gambar tetap cepat berganti (5 detik)
+            textInterval: 9000     // Teks diatur LEBIH LAMA (9 detik) agar sempat dibaca
+        };
+
+        // --- 1. SISTEM ASSET BINDING ---
+        const logoBox = document.getElementById('logo-container');
+        if (logoBox) {
+            if (CONFIG.logo.src) {
+                logoBox.innerHTML = `<img src="${CONFIG.logo.src}" alt="${CONFIG.logo.alt}">`;
+            } else {
+                logoBox.innerText = 'LOGO';
+            }
+        }
+
+        const devBox = document.getElementById('developer-container');
+        if (devBox && CONFIG.developer.display) {
+            devBox.innerHTML = `
+                <div class="dev-title">Pengembang</div>
+                <div class="dev-info">${CONFIG.developer.name}</div>
+                <div>Hub: ${CONFIG.developer.phone}</div>
+            `;
+        }
+
+        const marqueeBox = document.getElementById('marquee-container');
+        if (marqueeBox) {
+            marqueeBox.innerHTML = `
+                <marquee behavior="scroll" direction="left" scrollamount="4">
+                    ${CONFIG.runningText.join(' • ')}
+                </marquee>
+            `;
+        }
+
+        // --- 2. MANAGEMENT SLIDESHOW (GAMBAR & TEKS TERPISAH) ---
+        const container = document.getElementById('slideshow-container');
+        const textBox = document.getElementById('dynamic-text');
+        let currentImgSlide = 0;
+        let currentTextSlide = 0;
+
+        if (container) {
+            CONFIG.slideshow.forEach((slide, index) => {
+                const img = document.createElement('img');
+                img.src = slide.image;
+                img.classList.add('slide-image');
+                if(index === 0) img.classList.add('active');
+                container.insertBefore(img, container.firstChild);
+            });
+            if(CONFIG.slideshow.length > 0 && textBox) {
+                textBox.innerText = CONFIG.slideshow[0].text;
+            }
+        }
+
+        // Fungsi khusus merotasi GAMBAR (Setiap 3 detik)
+        function changeImage() {
+            const images = document.querySelectorAll('.slide-image');
+            if(images.length === 0) return;
+            images[currentImgSlide].classList.remove('active');
+            currentImgSlide = (currentImgSlide + 1) % CONFIG.slideshow.length;
+            images[currentImgSlide].classList.add('active');
+        }
+
+        // Fungsi khusus merotasi TEKS (Setiap 9 detik - Lebih Lama)
+        function changeText() {
+            if(!textBox || CONFIG.slideshow.length === 0) return;
+            currentTextSlide = (currentTextSlide + 1) % CONFIG.slideshow.length;
+            
+            // Memberikan efek transisi pudar halus saat teks berganti
+            textBox.style.opacity = 0;
+            setTimeout(() => {
+                textBox.innerText = CONFIG.slideshow[currentTextSlide].text;
+                textBox.style.opacity = 1;
+            }, 300);
+        }
+
+        // Menjalankan masing-masing interval secara independen
+        if(CONFIG.slideshow.length > 1) {
+            setInterval(changeImage, CONFIG.imageInterval);
+            setInterval(changeText, CONFIG.textInterval);
+        }
+
+        // Tambahkan CSS transisi sedikit untuk teks box agar halus saat berganti
+        if(textBox) {
+            textBox.style.transition = "opacity 0.3s ease-in-out";
+        }
+
+        // --- 3. FUNGSI UPDATE JAM, TANGGAL & CUACA ---
+        const TARGET_TIMEZONE = 'Asia/Jakarta'; 
+
+        function updateDateTime() {
+            const now = new Date();
+
+            const opsiJam = { timeZone: TARGET_TIMEZONE, hour: '2-digit', hour12: false };
+            const opsiMenit = { timeZone: TARGET_TIMEZONE, minute: '2-digit' };
+            const opsiDetik = { timeZone: TARGET_TIMEZONE, second: '2-digit' };
+
+            const hours = now.toLocaleTimeString('id-ID', opsiJam).padStart(2, '0');
+            const minutes = now.toLocaleTimeString('id-ID', opsiMenit).padStart(2, '0');
+            const seconds = now.toLocaleTimeString('id-ID', opsiDetik).padStart(2, '0');
+
+            const clockElement = document.getElementById('live-clock');
+            if (clockElement) {
+                clockElement.innerText = `${hours}:${minutes}:${seconds}`;
+            }
+
+            const cekTanggalSistem = now.toLocaleDateString('en-US', { timeZone: TARGET_TIMEZONE });
+            
+            if (!window.currentDateCheck || window.currentDateCheck !== cekTanggalSistem) {
+                window.currentDateCheck = cekTanggalSistem;
+
+                const opsiMasehi = { timeZone: TARGET_TIMEZONE, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const tglMasehiIndo = now.toLocaleDateString('id-ID', opsiMasehi);
+
+                const opsiHijriah = { timeZone: TARGET_TIMEZONE, year: 'numeric', month: 'long', day: 'numeric' };
+                let tglHijriahStr = now.toLocaleDateString('id-ID-u-ca-islamic-umalqura', opsiHijriah);
+                
+                const bulanHijriah = {
+                    'Muharram': 'Muharram', 'Safar': 'Safar', "Rabi' al-awwal": "Rabi'ul Awwal",
+                    "Rabi' al-thani": "Rabi'ul Akhir", 'Jumada al-ula': 'Jumadil Awwal',
+                    'Jumada al-thani': 'Jumadil Akhir', 'Rajab': 'Rajab', "Sha'ban": "Sya'ban",
+                    'Ramadan': 'Ramadhan', 'Shawwal': 'Syawal', "Dhu al-qi'dah": "Dzulqa'dah",
+                    'Dhu al-hijjah': 'Dzulhijjah'
+                };
+                
+                Object.keys(bulanHijriah).forEach(key => {
+                    if (tglHijriahStr.includes(key)) {
+                        tglHijriahStr = tglHijriahStr.replace(key, bulanHijriah[key]);
+                    }
+                });
+
+                const dateBox = document.querySelector('.info-box .date');
+                if (dateBox) {
+                    dateBox.innerHTML = `${tglMasehiIndo}<br>${tglHijriahStr} H`;
+                }
+
+                updateWeather();
+            }
+        }
+
+        function updateWeather() {
+            const url = 'https://api.open-meteo.com/v1/forecast?latitude=0.5070&longitude=101.4478&current_weather=true';
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.current_weather) {
+                        const temp = Math.round(data.current_weather.temperature);
+                        const code = data.current_weather.weathercode;
+                        
+                        let desc = "Cerah Berawan";
+                        if (code === 0) desc = "Cerah";
+                        else if (code >= 1 && code <= 3) desc = "Cerah Berawan";
+                        else if (code >= 45 && code <= 48) desc = "Berkabut";
+                        else if (code >= 51 && code <= 67) desc = "Gerimis/Hujan Ringan";
+                        else if (code >= 71 && code <= 82) desc = "Hujan Deras";
+                        else if (code >= 95 && code <= 99) desc = "Hujan Badai Berpetir";
+
+                        const weatherElement = document.querySelector('.weather');
+                        const descElement = document.querySelector('.weather-desc');
+                        
+                        if (weatherElement) weatherElement.innerText = `${temp}°C`;
+                        if (descElement) descElement.innerText = desc;
+                    }
+                })
+                .catch(err => console.log(err));
+        }
+
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+        setInterval(updateWeather, 30 * 60 * 1000);
+    </script>
+</body>
+</html>
